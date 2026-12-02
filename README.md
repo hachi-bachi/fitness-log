@@ -61,6 +61,10 @@ node --test
 
 The tests are in the `tests/` folder and need no browser. All tests should pass and the summary should show `fail 0`.
 
+### Continuous integration
+
+The workflow in `.github/workflows/ci.yml` runs `npm test` on GitHub (Node 20) for every push and pull request. The result shows as a green check or red cross next to each commit and pull request, and under the **Actions** tab of the repository.
+
 ## Code layout
 
 - `index.html`, `styles.css`: the page and its styles
@@ -71,6 +75,7 @@ The tests are in the `tests/` folder and need no browser. All tests should pass 
 - `src/history.js`: orders and filters the workout history
 - `src/editing.js`: turns a saved workout into form values for editing
 - `src/records.js`: works out the personal record for each exercise
+- `src/preferences.js`: remembers the chosen filter through a storage object it is given
 - `src/repository.js`: saves and loads workouts through a storage object it is given (localStorage in the browser, a fake in tests)
 - `tests/`: automated tests, one file per module
 
@@ -106,6 +111,7 @@ The tests are in the `tests/` folder and need no browser. All tests should pass 
 3. Choose **Bench Press**. Only the two bench press workouts show, newest first, with the message "Showing 2 of 3 workouts."
 4. With the filter on, add a `Squat` workout. A note says it is hidden by the current filter. Choose **All exercises** and it appears.
 5. Choose **Squat**, then delete every squat workout. The filter returns to "All exercises" by itself.
+6. Choose **Bench Press** and refresh the page. The filter is still on Bench Press.
 
 Filtering only changes what the history shows. Your saved workouts and Personal records are not affected.
 
@@ -113,7 +119,7 @@ No sample data file is needed. All example data above is fictional.
 
 ## Where data is stored
 
-Workouts are saved in your browser's localStorage under the key `fitnessLog.workouts`. Data persists after refreshing the page or restarting the browser. It stays in that browser only, and clearing the site data for localhost erases it.
+Workouts are saved in your browser's localStorage under the key `fitnessLog.workouts`, and the chosen filter under `fitnessLog.filter`. Data persists after refreshing the page or restarting the browser. It stays in that browser only, and clearing the site data for localhost erases it.
 
 ## Known limitations
 
@@ -121,7 +127,7 @@ Workouts are saved in your browser's localStorage under the key `fitnessLog.work
 - Deleting a workout cannot be undone.
 - Weight is in pounds only.
 - A bodyweight exercise logged at 0 lbs shows a record of 0 lbs, because records are based on weight.
-- The filter picks one exercise at a time. It does not filter by date, and it is not remembered after a page refresh.
+- The filter picks one exercise at a time. It does not filter by date. The chosen filter is remembered after a page refresh.
 - Weekly training volume and training streaks are planned for a later sprint.
 - Data is not shared between browsers or computers.
 - Opening `localhost:8000` and `127.0.0.1:8000` uses separate storage, so use the same address each time.

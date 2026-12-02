@@ -1,6 +1,7 @@
 import { todayISO, formatDate } from "./src/dates.js";
 import { validateWorkout } from "./src/validation.js";
 import { sortedWorkouts, exerciseOptions, filterByExercise, resolveFilter } from "./src/history.js";
+import { loadFilter, saveFilter } from "./src/preferences.js";
 import { computeRecords } from "./src/records.js";
 import { WorkoutRepository } from "./src/repository.js";
 import { workoutToForm } from "./src/editing.js";
@@ -21,7 +22,8 @@ function browserStorage() {
   }
 }
 
-const repo = new WorkoutRepository(browserStorage());
+const storage = browserStorage();
+const repo = new WorkoutRepository(storage);
 
 // ----- Workout history -----
 
@@ -37,7 +39,7 @@ let pendingDeleteId = null;
 // The workout currently loaded into the form for editing, or null when adding a new one.
 let editingId = null;
 // The exercise the history is filtered to (see exerciseKey), or "" for all exercises.
-let selectedExercise = "";
+let selectedExercise = loadFilter(storage);
 const historyBox = document.getElementById("history");
 const historyStatus = document.getElementById("history-status");
 
@@ -79,6 +81,7 @@ function renderFilter(all) {
 
 filterSelect.addEventListener("change", function () {
   selectedExercise = filterSelect.value;
+  saveFilter(storage, selectedExercise);
   setHistoryStatus("", false);
   renderHistory();
 });
@@ -87,7 +90,9 @@ function renderHistory() {
   const container = historyBox;
   container.textContent = "";
   const all = repo.list();
-  selectedExercise = resolveFilter(selectedExercise, all);
+  const resolved = resolveFilter(selectedExercise, all);
+  if (resolved !== selectedExercise) saveFilter(storage, resolved);
+  selectedExercise = resolved;
   renderFilter(all);
   const list = sortedWorkouts(filterByExercise(all, selectedExercise));
   filterCount.textContent = selectedExercise ? filterSummary(list.length, all.length) : "";
